@@ -200,10 +200,10 @@ function signatureCell(title, names) {
 
 // NỘI DUNG CAM KẾT
 const authCommit =
-  "Tôi cam kết ủy quyền không có thù lao, không có nghĩa vụ bồi thường của bên được ủy quyền và không liên quan đến việc chuyển quyền sở hữu tài sản, quyền sử dụng bất động sản. Tôi cam kết nội dung ủy quyền là đúng sự thật và tự chịu trách nhiệm trước pháp luật, không khiếu nại, tranh chấp về sau.";
+  "Tôi cam kết ủy quyền không có thù lao, không có nghĩa vụ bồi thường của bên được ủy quyền và không liên quan đến việc chuyển quyền sở hữu tài sản, quyền sử dụng bất động sản; cam kết nội dung ủy quyền là đúng sự thật và tự chịu trách nhiệm trước pháp luật, không khiếu nại, tranh chấp về sau.";
 
 const statementCommit =
-  "Tôi cam kết nội dung tường trình trên là đúng sự thật và tự chịu trách nhiệm trước pháp luật về các nội dung đã kê khai. Tôi cam kết không tranh chấp, khiếu nại gì về sau.";
+  "Tôi cam kết nội dung tường trình trên là đúng sự thật và tự chịu trách nhiệm trước pháp luật về các nội dung đã kê khai; cam kết không tranh chấp, khiếu nại gì về sau.";
 
 // XÂY DỰNG NỘI DUNG VĂN BẢN WORD
 function buildContent(d) {
