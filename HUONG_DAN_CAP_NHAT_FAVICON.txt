@@ -1,0 +1,30 @@
+# Bản sửa favicon cho website soạn thảo văn bản
+
+## Nội dung đã sửa
+- `index.html`: khai báo trực tiếp `/favicon.ico` trước PNG và SVG để tương thích tốt hơn với Safari.
+- `vercel.json`: thêm header không lưu cache lâu cho ba tệp favicon.
+- Giữ nguyên API, thư viện, font và chức năng hiện có.
+
+## Cách cập nhật GitHub
+1. Sao lưu repository hiện tại.
+2. Giải nén ZIP này.
+3. Mở thư mục `Soan-thao-van-ban-tu-dong-main`.
+4. Đưa **nội dung bên trong thư mục này** lên thư mục gốc của repository GitHub, không tạo thêm một thư mục lồng bên trong.
+5. Ghi đè `index.html` và `vercel.json`; giữ nguyên các tệp khác nếu không có thay đổi.
+6. Commit changes và chờ Vercel deploy trạng thái Ready.
+
+## Cấu hình Vercel cần kiểm tra
+- Root Directory: `./` (nếu `index.html`, `api/`, `package.json` nằm ở gốc repository).
+- Framework Preset: Other.
+- Build Command: để trống đối với dự án HTML tĩnh này.
+- Output Directory: để trống đối với cách triển khai Vercel static files từ thư mục gốc.
+- Không đặt Output Directory là `public` vì dự án hiện để `index.html` và favicon tại thư mục gốc.
+
+## Kiểm tra sau deploy
+Mở trực tiếp:
+- `/favicon.ico?v=20261204-3`
+- `/favicon_web.png?v=20261204-3`
+- `/favicon.svg?v=20261204-3`
+
+Cả ba phải trả về hình logo tài liệu màu xanh, không phải trang 404.
+Sau đó mở trang chủ trong cửa sổ riêng tư Safari để kiểm tra tab icon.
