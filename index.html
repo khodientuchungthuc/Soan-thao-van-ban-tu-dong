@@ -30,7 +30,7 @@ button,.btn{border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:
 <section class="section">
 <h2>1. LOẠI GIẤY TỜ CẦN SOẠN</h2>
 <div class="field"><label for="documentType">Loại giấy tờ</label>
-<select id="documentType"><option value="authorization">Giấy ủy quyền</option><option value="statement">Đơn tường trình và cam kết</option></select></div>
+<select id="documentType"><option value="authorization">Giấy ủy quyền</option><option value="statement">Đơn tường trình và cam kết</option><option value="consent">Giấy đồng ý cho trẻ dưới 18 tuổi đi du lịch</option></select></div>
 </section>
 <section class="section" id="formTypeSection">
 <h2>2. CHỌN HÌNH THỨC VĂN BẢN</h2>
@@ -58,6 +58,33 @@ button,.btn{border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:
 <div class="field" style="margin-top:14px"><label id="statementLabel" for="statementText">Nội dung tường trình *</label><textarea id="statementText" placeholder="Trình bày đầy đủ diễn biến sự việc..."></textarea></div>
 </section>
 <section class="section" id="dateSection" hidden><h2>4. NGÀY LẬP VĂN BẢN</h2><div class="field"><label for="documentDate2">Ngày lập văn bản</label><input id="documentDate2" type="date"></div></section>
+<section class="section" id="consentSection" hidden>
+<h2>3. THÔNG TIN GIẤY ĐỒNG Ý</h2>
+<div class="field"><label for="consentMode">Hình thức đi du lịch</label>
+<select id="consentMode"><option value="relative">Trẻ đi du lịch cùng người thân</option><option value="alone">Trẻ tự đi du lịch</option></select></div>
+<div class="section" style="margin-top:18px"><h2>Thông tin cha/mẹ hoặc người đại diện đồng ý</h2>
+<p class="hint">Chọn “Một người” hoặc “Nhiều người” ở phần hình thức văn bản phía trên để khai báo người đồng ý.</p>
+<div id="consentors"></div><button class="add" id="addConsentor" type="button">＋ Thêm người đồng ý</button></div>
+<div class="section" id="companionSection"><h2>Thông tin người thân đi cùng trẻ</h2><div class="person"><div class="grid">
+<div class="field"><label for="companionName">Họ và tên *</label><input id="companionName"></div>
+<div class="field"><label for="companionId">CCCD/Hộ chiếu *</label><input id="companionId"></div>
+<div class="field"><label for="companionDob">Ngày tháng năm sinh *</label><input id="companionDob" type="date"></div>
+<div class="field"><label for="companionAddress">Nơi cư trú *</label><input id="companionAddress"></div>
+</div></div></div>
+<div class="section"><h2>Thông tin trẻ được đồng ý cho đi du lịch</h2><div class="person"><div class="grid">
+<div class="field"><label for="childName">Họ và tên *</label><input id="childName"></div>
+<div class="field"><label for="childId">CCCD/Số định danh cá nhân *</label><input id="childId"></div>
+<div class="field"><label for="childDob">Ngày tháng năm sinh *</label><input id="childDob" type="date"></div>
+<div class="field"><label for="childAddress">Nơi cư trú *</label><input id="childAddress"></div>
+</div></div></div>
+<div class="section"><h2>Thông tin chuyến đi</h2><div class="grid">
+<div class="field"><label for="departure">Nơi đi *</label><input id="departure"></div>
+<div class="field"><label for="destination">Nơi đến *</label><input id="destination"></div>
+<div class="field"><label for="travelStart">Ngày đi *</label><input id="travelStart" type="date"></div>
+<div class="field"><label for="travelEnd">Ngày về *</label><input id="travelEnd" type="date"></div>
+<div class="field full"><label for="flight">Thông tin chuyến bay (cả hai chiều nếu có)</label><textarea id="flight" placeholder="Ví dụ: Chiều đi ..., chiều về ..."></textarea></div>
+<div class="field"><label for="consentDate">Ngày lập văn bản</label><input id="consentDate" type="date"></div>
+</div></div></section>
 <div class="notice"><b>Lưu ý:</b> Kiểm tra kỹ thông tin trước khi tạo và in. Đây là công cụ hỗ trợ soạn thảo mẫu; người sử dụng cần rà soát nội dung, thể thức và căn cứ pháp lý trước khi ký hoặc nộp. Thông tin nhập chỉ được sử dụng để tạo tệp Word/PDF, không lưu vào Google Drive hoặc Google Sheets.</div>
 <div class="actions"><button class="primary" id="generateBtn" type="button">TẠO VÀ XUẤT VĂN BẢN</button><button class="secondary" id="resetBtn" type="button">TẠO MỚI</button></div>
 <div class="status" id="status" aria-live="polite">Đang tạo văn bản, vui lòng chờ...</div>
@@ -72,6 +99,7 @@ button,.btn{border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:
 (()=> {
 const $=id=>document.getElementById(id);let nextId=0;
 const isAuth=()=> $('documentType').value==='authorization';
+const isConsent=()=> $('documentType').value==='consent';
 const type=()=> $('formType').value;
 const pronoun=()=>type()==='many'?'Chúng tôi':'Tôi';
 function personCard(id,index,kind='auth'){
@@ -91,19 +119,35 @@ function addPerson(kind='auth'){
 }
 function renumber(kind){const c=$(kind==='auth'?'authorizers':'statementPeople');[...c.children].forEach((x,i)=>x.querySelector('.person-head span').textContent=`${kind==='auth'?'NGƯỜI ỦY QUYỀN':'NGƯỜI LÀM ĐƠN'} ${i+1}`);}
 function renderPeople(){
- $('authorizers').innerHTML='';$('statementPeople').innerHTML='';nextId=0;
- const n=type()==='many'?2:1;for(let i=0;i<n;i++){addPerson('auth');addPerson('statement');}
+ $('authorizers').innerHTML='';$('statementPeople').innerHTML='';$('consentors').innerHTML='';nextId=0;
+ const n=type()==='many'?2:1;for(let i=0;i<n;i++){addPerson('auth');addPerson('statement');addConsentor();}
  $('addPerson').hidden=type()!=='many';$('addStatementPerson').hidden=type()!=='many';
+ $('addConsentor').hidden=type()!=='many';
  $('formTypeHint').textContent=type()==='many'?'Nhiều người cùng đứng tên và ký văn bản.':'Một người lập và ký văn bản.';
 }
+function addConsentor(){
+ const c=$('consentors'); if(c.children.length>=20){alert('Tối đa 20 người đồng ý.');return;}
+ const card=document.createElement('div');card.className='person';
+ card.innerHTML=`<div class="person-head"><span>NGƯỜI ĐỒNG Ý ${c.children.length+1}</span>${c.children.length>0?'<button type="button" class="remove">Xóa</button>':''}</div>
+ <div class="grid"><div class="field"><label>Họ và tên *</label><input data-field="name"></div>
+ <div class="field"><label>CCCD/Hộ chiếu *</label><input data-field="idNo"></div>
+ <div class="field"><label>Ngày tháng năm sinh *</label><input data-field="dob" type="date"></div>
+ <div class="field"><label>Nơi cư trú *</label><input data-field="address"></div></div>`;
+ card.querySelector('.remove')?.addEventListener('click',()=>{card.remove();[...c.children].forEach((el,i)=>el.querySelector('.person-head span').textContent=`NGƯỜI ĐỒNG Ý ${i+1}`);});
+ c.appendChild(card);
+}
+function readConsentors(){
+ return [...$('consentors').children].map(card=>{const v=k=>card.querySelector(`[data-field="${k}"]`).value.trim();return {name:v('name'),idNo:v('idNo'),dob:v('dob'),address:v('address')}});
+}
 function update(){
- const auth=isAuth();
+ const auth=isAuth(), consent=isConsent();
  $('formTypeSection').hidden=false;
  $('authorizersSection').hidden=!auth;$('representativeSection').hidden=!auth;
  $('authorizationContentSection').hidden=!auth;$('durationSection').hidden=!auth;
- $('personalDocumentSection').hidden=auth;$('dateSection').hidden=auth;
- $('generateBtn').textContent=auth?'TẠO GIẤY ỦY QUYỀN':'TẠO ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT';
- $('formType').value=auth?$('formType').value:$('formType').value;
+ $('personalDocumentSection').hidden=auth||consent;$('dateSection').hidden=auth||consent;
+ $('consentSection').hidden=!consent;
+ $('companionSection').hidden=!consent || $('consentMode').value!=='relative';
+ $('generateBtn').textContent=consent?'TẠO GIẤY ĐỒNG Ý':(auth?'TẠO GIẤY ỦY QUYỀN':'TẠO ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT');
 }
 function readPeople(kind){
  const c=$(kind==='auth'?'authorizers':'statementPeople');
@@ -124,13 +168,14 @@ function resetForm(){
   // Xóa dữ liệu đã nhập và đưa biểu mẫu về trạng thái mặc định
   $('documentType').value='authorization';
   $('formType').value='one';
-  ['repName','repCccd','repDob','repAddress','content','duration','statementText'].forEach(id=>$(id).value='');
+  $('consentMode').value='relative';
+  ['repName','repCccd','repDob','repAddress','content','duration','statementText','companionName','companionId','companionDob','companionAddress','childName','childId','childDob','childAddress','departure','destination','travelStart','travelEnd','flight'].forEach(id=>$(id).value='');
   renderPeople();
   update();
   const today=new Date();
   const todayValue=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
   $('documentDate').value=todayValue;
-  $('documentDate2').value=todayValue;
+  $('documentDate2').value=todayValue; $('consentDate').value=todayValue;
   $('result').style.display='none';
   $('resultCode').textContent='';
   $('wordDownload').removeAttribute('href');
@@ -143,18 +188,36 @@ function resetForm(){
 }
 
 $('documentType').addEventListener('change',update);
-$('formType').addEventListener('change',renderPeople);
+$('consentMode').addEventListener('change',update);
+$('addConsentor').addEventListener('click',addConsentor);
+$('formType').addEventListener('change',()=>{renderPeople();update();});
 $('resetBtn').addEventListener('click',resetForm);
 $('addPerson').addEventListener('click',()=>addPerson('auth'));
 $('addStatementPerson').addEventListener('click',()=>addPerson('statement'));
 renderPeople();update();
 const today=new Date(),todayValue=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('documentDate').value=todayValue;$('documentDate2').value=todayValue;
+$('documentDate').value=todayValue;$('documentDate2').value=todayValue;$('consentDate').value=todayValue;
 $('generateBtn').addEventListener('click',async()=>{
  $('result').style.display='none';const btn=$('generateBtn');
  try{
   let payload;
-  if(isAuth()){
+  if(isConsent()){
+   const consentors=readConsentors(), min=type()==='many'?2:1;
+   if(consentors.length<min || (type()==='one'&&consentors.length!==1)) throw Error('Số lượng người đồng ý không phù hợp.');
+   consentors.forEach((p,i)=>{if(!p.name||!p.idNo||!p.dob||!p.address)throw Error(`Người đồng ý ${i+1}: vui lòng nhập đầy đủ thông tin.`);});
+   const child={name:$('childName').value.trim(),idNo:$('childId').value.trim(),dob:$('childDob').value,address:$('childAddress').value.trim()};
+   if(!child.name||!child.idNo||!child.dob||!child.address)throw Error('Vui lòng nhập đầy đủ thông tin của trẻ.');
+   const companion={name:$('companionName').value.trim(),idNo:$('companionId').value.trim(),dob:$('companionDob').value,address:$('companionAddress').value.trim()};
+   if($('consentMode').value==='relative' && (!companion.name||!companion.idNo||!companion.dob||!companion.address)) throw Error('Vui lòng nhập đầy đủ thông tin người thân đi cùng.');
+   if(!$('departure').value.trim()||!$('destination').value.trim()||!$('travelStart').value||!$('travelEnd').value) throw Error('Vui lòng nhập nơi đi, nơi đến, ngày đi và ngày về.');
+   if(new Date($('travelEnd').value)<new Date($('travelStart').value)) throw Error('Ngày về không được trước ngày đi.');
+   payload={documentType:'consent',type:type(),consentMode:$('consentMode').value,
+    consentors:consentors.map(p=>({...p,dob:dateVN(p.dob)})),child:{...child,dob:dateVN(child.dob)},
+    companion:$('consentMode').value==='relative'?{...companion,dob:dateVN(companion.dob)}:null,
+    departure:$('departure').value.trim(),destination:$('destination').value.trim(),
+    travelStart:dateVN($('travelStart').value),travelEnd:dateVN($('travelEnd').value),
+    flight:$('flight').value.trim(),date:dateVN($('consentDate').value)};
+  }else if(isAuth()){
    const authors=readPeople('auth');const min=type()==='many'?2:1;
    if(authors.length<min||(type()==='one'&&authors.length!==1))throw Error('Số lượng người ủy quyền không phù hợp.');
    authors.forEach((p,i)=>validatePerson(p,`Người ủy quyền ${i+1}`));
