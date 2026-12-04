@@ -259,12 +259,10 @@ function buildContent(d) {
   if (d.type === "many") {
     people.forEach((x, i) => {
       children.push(
-        para(`Người thứ ${i + 1}:`, {
+        para(`${i + 1}:`, {
           bold: true,
           before: 70
-        }),
-
-        para(`Họ và tên: ${clean(x.name)}`),
+        }),para(`Họ và tên: ${clean(x.name)}`),
         para(`Số CCCD: ${clean(x.cccd)}`),
         para(`Ngày sinh: ${clean(x.dob)}`),
         para(`Nơi cư trú: ${clean(x.address)}`)
@@ -339,7 +337,7 @@ function buildContent(d) {
             children: [
               signatureCell(
                 d.type === "many"
-                  ? "NHỮNG NGƯỜI ỦY QUYỀN"
+                  ? "NGƯỜI ỦY QUYỀN"
                   : "NGƯỜI ỦY QUYỀN",
                 people.map(x => clean(x.name)).join("\n")
               ),
@@ -374,7 +372,7 @@ function buildContent(d) {
 
       para(
         d.type === "many"
-          ? "NHỮNG NGƯỜI TƯỜNG TRÌNH"
+          ? "NGƯỜI TƯỜNG TRÌNH"
           : "NGƯỜI TƯỜNG TRÌNH",
         {
           align: AlignmentType.CENTER,
