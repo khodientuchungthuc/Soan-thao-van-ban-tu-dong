@@ -118,8 +118,31 @@ function downloadBase64(base64,mime,filename){
  const binary=atob(base64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
  const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return url;
 }
+function resetForm(){
+  // Xóa dữ liệu đã nhập và đưa biểu mẫu về trạng thái mặc định
+  $('documentType').value='authorization';
+  $('formType').value='one';
+  ['repName','repCccd','repDob','repAddress','content','duration','statementText'].forEach(id=>$(id).value='');
+  renderPeople();
+  update();
+  const today=new Date();
+  const todayValue=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  $('documentDate').value=todayValue;
+  $('documentDate2').value=todayValue;
+  $('result').style.display='none';
+  $('resultCode').textContent='';
+  $('wordDownload').removeAttribute('href');
+  $('pdfDownload').removeAttribute('href');
+  $('saveMessage').textContent='Tệp được tạo để tải trực tiếp về thiết bị. Hệ thống không lưu thông tin lên Google Drive hoặc Google Sheets.';
+  $('status').style.display='none';
+  $('generateBtn').disabled=false;
+  $('formType').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
 $('documentType').addEventListener('change',update);
 $('formType').addEventListener('change',renderPeople);
+$('resetBtn').addEventListener('click',resetForm);
 $('addPerson').addEventListener('click',()=>addPerson('auth'));
 $('addStatementPerson').addEventListener('click',()=>addPerson('statement'));
 renderPeople();update();
