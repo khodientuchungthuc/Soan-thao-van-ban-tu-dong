@@ -100,7 +100,7 @@ function update(){
  $('authorizersSection').hidden=!auth;$('representativeSection').hidden=!auth;
  $('authorizationContentSection').hidden=!auth;$('durationSection').hidden=!auth;
  $('personalDocumentSection').hidden=auth;$('dateSection').hidden=auth;
- $('generateBtn').textContent=auth?'TẠO VÀ XUẤT GIẤY ỦY QUYỀN':'TẠO VÀ XUẤT ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT';
+ $('generateBtn').textContent=auth?'TẠO GIẤY ỦY QUYỀN':'TẠO ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT';
  $('formType').value=auth?$('formType').value:$('formType').value;
 }
 function readPeople(kind){
