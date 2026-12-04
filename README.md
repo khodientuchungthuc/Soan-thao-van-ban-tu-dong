@@ -37,3 +37,24 @@ Nếu không cấu hình các biến Google, người dùng vẫn tải được
 - Thông tin CCCD và nơi cư trú là dữ liệu cá nhân. Không lưu các dữ liệu này vào Google Sheets lịch sử. Hạn chế lưu file trên Drive và cấp quyền truy cập tối thiểu.
 - Đây là mẫu kỹ thuật ban đầu, không thay thế mẫu biểu chính thức của cơ quan. Cần đối chiếu, chỉnh sửa nội dung và thể thức theo mẫu đã được phê duyệt trước khi sử dụng.
 - Kiểm tra file đầu ra với nội dung dài và danh sách nhiều người trước khi in chính thức.
+- [README-CAP-NHAT.txt](https://github.com/user-attachments/files/35860368/README-CAP-NHAT.txt)
+# Bản cập nhật website soạn thảo văn bản
+
+## Các tệp trong gói
+- `index.html`: giao diện cập nhật.
+- `api/generate.js`: tạo DOCX/PDF và tùy chọn lưu Google Drive/Sheets.
+
+## Cách triển khai
+1. Sao lưu repository cũ.
+2. Thay `index.html` ở thư mục gốc bằng file trong gói.
+3. Thay `api/generate.js` trong thư mục `api`.
+4. Giữ nguyên `package.json`, `vercel.json` và thư mục `fonts` của repository cũ.
+5. Commit/push lên GitHub; Vercel sẽ tự triển khai.
+
+Không thay đổi các biến môi trường Google đang có. Nếu chưa cấu hình Google Drive/Sheets, chức năng tải Word/PDF vẫn hoạt động như mô tả trong README của repository.
+
+## Kiểm thử trước khi sử dụng
+- Thử Giấy ủy quyền: Một người và Nhiều người.
+- Thử Đơn tường trình và cam kết: Một người và Nhiều người.
+- Mở cả DOCX và PDF để kiểm tra dấu tiếng Việt, xuống dòng, vị trí đoạn cam kết và chữ ký.
+
