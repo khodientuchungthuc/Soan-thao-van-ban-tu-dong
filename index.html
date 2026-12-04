@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087e70">
+  <title>Soạn thảo văn bản ủy quyền</title>
+  <style>
+    :root{--green:#087e70;--green2:#e9f7f3;--ink:#203331;--muted:#637572;--line:#dce7e4;--bg:#f1f6f5}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+    .wrap{max-width:1000px;margin:28px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #173c3510;overflow:hidden}
+    header{background:linear-gradient(135deg,#087e70,#07594f);color:white;padding:26px 28px;text-align:center}
+    header h1{font-size:24px;margin:0 0 6px}header p{margin:0;opacity:.9}
+    main{padding:24px}.section{margin:0 0 26px}.section h2{font-size:17px;color:var(--green);border-bottom:2px solid var(--green2);padding-bottom:9px;margin:0 0 15px}
+    .types{display:grid;grid-template-columns:1fr 1fr;gap:12px}.type{border:2px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}.type.active{border-color:var(--green);background:var(--green2)}.type input{margin-top:5px;accent-color:var(--green)}.type b{display:block;margin-bottom:4px}.hint{font-size:13px;color:var(--muted)}
+    .person{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:#fbfdfc}.person-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--green);font-weight:700}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-weight:700;font-size:13px}
+    input,textarea{width:100%;border:1px solid #cbd9d5;border-radius:8px;padding:11px 12px;font:inherit;color:var(--ink);background:#fff}input:focus,textarea:focus{outline:2px solid #bce7dc;border-color:var(--green)}textarea{min-height:100px;resize:vertical}
+    button,.btn{border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:14px}.add{background:var(--green2);color:var(--green)}.remove{background:#fff0f0;color:#b42318;padding:7px 10px}.primary{width:100%;background:var(--green);color:white;padding:15px;font-size:16px}.primary:disabled{opacity:.55;cursor:wait}
+    .notice{background:#fff8e6;border:1px solid #f3dfaa;color:#765719;padding:12px 14px;border-radius:9px;font-size:13px}
+    .result{display:none;margin-top:20px;padding:18px;border:1px solid #a7ddc1;background:#effaf3;border-radius:12px}.result a{display:inline-block;color:white;text-decoration:none;border-radius:7px;padding:10px 14px;margin:7px 7px 0 0;font-weight:700}.word{background:#2563a6}.pdf{background:#bd3434}.drive{background:#27824d}
+    .status{display:none;text-align:center;padding:14px;color:var(--green);font-weight:700}.footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 22px}
+    .auth{position:fixed;inset:0;background:#102b28cc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}.auth-card{background:white;border-radius:14px;padding:24px;width:min(420px,100%)}.auth-card h2{margin-top:0;color:var(--green)}.auth-card button{background:var(--green);color:white;width:100%;margin-top:12px}
+    @media(max-width:650px){.wrap{margin:10px auto;padding:0 8px}main{padding:16px}header h1{font-size:20px}.types,.grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+<div class="auth" id="authGate">
+  <div class="auth-card">
+    <h2>Truy cập hệ thống</h2>
+    <p class="hint">Nhập mật khẩu do quản trị viên cung cấp.</p>
+    <div class="field"><label for="appPassword">Mật khẩu truy cập</label><input id="appPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu"></div>
+    <button id="unlockBtn" type="button">Tiếp tục</button>
+    <p class="hint" id="authError" role="alert"></p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="panel">
+    <header>
+      <h1>SOẠN THẢO VĂN BẢN ỦY QUYỀN</h1>
+      <p>HỆ THỐNG TẠO VĂN BẢN TỰ ĐỘNG</p>
+    </header>
+    <main>
+      <section class="section">
+        <h2>1. CHỌN HÌNH THỨC ỦY QUYỀN</h2>
+        <div class="types">
+          <label class="type active" id="typeMany"><input type="radio" name="type" value="many" checked><span><b>Nhiều người ủy quyền cho một người</b><span class="hint">Từ 2 đến 20 người cùng ủy quyền cho một người.</span></span></label>
+          <label class="type" id="typeOne"><input type="radio" name="type" value="one"><span><b>Một người ủy quyền cho một người</b><span class="hint">Một người ủy quyền cho một người khác.</span></span></label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>2. THÔNG TIN NGƯỜI ỦY QUYỀN</h2>
+        <div id="authorizers"></div>
+        <button class="add" id="addPerson" type="button">＋ Thêm người ủy quyền</button>
+      </section>
+
+      <section class="section">
+        <h2>3. THÔNG TIN NGƯỜI ĐƯỢC ỦY QUYỀN</h2>
+        <div class="person">
+          <div class="person-head">NGƯỜI ĐƯỢC ỦY QUYỀN</div>
+          <div class="grid">
+            <div class="field"><label for="repName">Họ và tên *</label><input id="repName" autocomplete="name"></div>
+            <div class="field"><label for="repCccd">Số CCCD *</label><input id="repCccd" inputmode="numeric" maxlength="12"></div>
+            <div class="field"><label for="repDob">Ngày tháng năm sinh *</label><input id="repDob" type="date"></div>
+            <div class="field"><label for="repAddress">Nơi cư trú *</label><input id="repAddress"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>4. NỘI DUNG ỦY QUYỀN</h2>
+        <div class="field"><label for="content">Nội dung công việc được ủy quyền *</label><textarea id="content" placeholder="Nhập rõ công việc, phạm vi và nội dung được ủy quyền..."></textarea></div>
+      </section>
+
+      <section class="section">
+        <h2>5. THỜI HẠN VÀ NGÀY LẬP</h2>
+        <div class="grid">
+          <div class="field"><label for="duration">Thời hạn ủy quyền *</label><textarea id="duration" placeholder="Ví dụ: Kể từ ngày ... đến hết ngày ..."></textarea></div>
+          <div class="field"><label for="documentDate">Ngày lập văn bản</label><input id="documentDate" type="date"></div>
+        </div>
+      </section>
+
+      <div class="notice"><b>Lưu ý:</b> Kiểm tra thông tin cá nhân, nội dung và thời hạn trước khi tạo. Hệ thống là công cụ soạn thảo; người sử dụng cần kiểm tra mẫu và căn cứ pháp lý trước khi ký, chứng thực.</div>
+      <button class="primary" id="generateBtn" type="button">HOÀN THÀNH VÀ XUẤT VĂN BẢN</button>
+      <div class="status" id="status" aria-live="polite">Đang tạo văn bản, vui lòng chờ...</div>
+      <div class="result" id="result">
+        <h3>Đã tạo văn bản</h3>
+        <p id="resultCode"></p>
+        <a class="word" id="wordDownload" download>⬇ Tải Word (.docx)</a>
+        <a class="pdf" id="pdfDownload" download>⬇ Tải PDF</a>
+        <a class="drive" id="driveLink" target="_blank" rel="noopener" hidden>Mở thư mục Google Drive</a>
+        <p class="hint" id="saveMessage"></p>
+      </div>
+    </main>
+    <div class="footer">HỆ THỐNG SOẠN THẢO VĂN BẢN TỰ ĐỘNG</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let nextId = 0;
+  let password = sessionStorage.getItem("uq_app_password") || "";
+
+  function setAuth() {
+    $("authGate").style.display = password ? "none" : "flex";
+  }
+  setAuth();
+
+  $("unlockBtn").addEventListener("click", () => {
+    const value = $("appPassword").value.trim();
+    if (!value) { $("authError").textContent = "Vui lòng nhập mật khẩu."; return; }
+    password = value;
+    sessionStorage.setItem("uq_app_password", value);
+    $("authError").textContent = "";
+    setAuth();
+  });
+  $("appPassword").addEventListener("keydown", e => { if (e.key === "Enter") $("unlockBtn").click(); });
+
+  function selectedType() {
+    return document.querySelector('input[name="type"]:checked').value;
+  }
+  function renderTypes() {
+    $("typeMany").classList.toggle("active", selectedType() === "many");
+    $("typeOne").classList.toggle("active", selectedType() === "one");
+  }
+  document.querySelectorAll('input[name="type"]').forEach(el => el.addEventListener("change", () => {
+    renderTypes(); renderPeople();
+  }));
+
+  function personCard(id, index) {
+    const card = document.createElement("div");
+    card.className = "person";
+    card.dataset.id = id;
+    card.innerHTML = `
+      <div class="person-head"><span>NGƯỜI ỦY QUYỀN ${index}</span>
+      ${selectedType() === "many" ? `<button type="button" class="remove" data-remove="${id}">Xóa</button>` : ""}</div>
+      <div class="grid">
+        <div class="field"><label>Họ và tên *</label><input data-field="name" autocomplete="name"></div>
+        <div class="field"><label>Số CCCD *</label><input data-field="cccd" inputmode="numeric" maxlength="12"></div>
+        <div class="field"><label>Ngày tháng năm sinh *</label><input data-field="dob" type="date"></div>
+        <div class="field"><label>Nơi cư trú *</label><input data-field="address"></div>
+      </div>`;
+    card.querySelector("[data-remove]")?.addEventListener("click", () => {
+      card.remove();
+      renumberPeople();
+    });
+    return card;
+  }
+
+  function renderPeople() {
+    $("authorizers").innerHTML = "";
+    nextId = 0;
+    const count = selectedType() === "many" ? 2 : 1;
+    for (let i = 0; i < count; i++) addPerson();
+    $("addPerson").hidden = selectedType() !== "many";
+  }
+  function addPerson() {
+    const current = $("authorizers").children.length;
+    if (current >= 20) { alert("Tối đa 20 người ủy quyền."); return; }
+    const id = ++nextId;
+    $("authorizers").appendChild(personCard(id, current + 1));
+  }
+  function renumberPeople() {
+    [...$("authorizers").children].forEach((card, i) => {
+      card.querySelector(".person-head span").textContent = `NGƯỜI ỦY QUYỀN ${i + 1}`;
+    });
+  }
+  $("addPerson").addEventListener("click", addPerson);
+  renderPeople();
+
+  function readPeople() {
+    return [...$("authorizers").children].map(card => {
+      const val = key => card.querySelector(`[data-field="${key}"]`).value.trim();
+      return { name: val("name"), cccd: val("cccd"), dob: val("dob"), address: val("address") };
+    });
+  }
+  function validatePerson(p, label) {
+    if (!p.name) throw new Error(label + ": Chưa nhập họ và tên.");
+    if (!/^\d{12}$/.test(p.cccd)) throw new Error(label + ": CCCD phải gồm 12 chữ số.");
+    if (!p.dob) throw new Error(label + ": Chưa nhập ngày sinh.");
+    if (!p.address) throw new Error(label + ": Chưa nhập nơi cư trú.");
+  }
+  function isoToVietnamese(value) {
+    if (!value) return "";
+    const [y,m,d] = value.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function downloadBase64(base64, mime, filename) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const blob = new Blob([bytes], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return url;
+  }
+
+  $("generateBtn").addEventListener("click", async () => {
+    const btn = $("generateBtn");
+    $("result").style.display = "none";
+    try {
+      const authors = readPeople();
+      const min = selectedType() === "many" ? 2 : 1;
+      if (authors.length < min || (selectedType() === "one" && authors.length !== 1)) {
+        throw new Error("Số lượng người ủy quyền không đúng với hình thức đã chọn.");
+      }
+      authors.forEach((p,i) => validatePerson(p, `Người ủy quyền ${i+1}`));
+      const representative = {
+        name: $("repName").value.trim(),
+        cccd: $("repCccd").value.trim(),
+        dob: $("repDob").value,
+        address: $("repAddress").value.trim()
+      };
+      validatePerson(representative, "Người được ủy quyền");
+      if (!$("content").value.trim()) throw new Error("Vui lòng nhập nội dung ủy quyền.");
+      if (!$("duration").value.trim()) throw new Error("Vui lòng nhập thời hạn ủy quyền.");
+
+      const payload = {
+        type: selectedType(),
+        authorizers: authors.map(p => ({...p, dob: isoToVietnamese(p.dob)})),
+        representative: {...representative, dob: isoToVietnamese(representative.dob)},
+        content: $("content").value.trim(),
+        duration: $("duration").value.trim(),
+        date: isoToVietnamese($("documentDate").value)
+      };
+
+      btn.disabled = true;
+      $("status").style.display = "block";
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: {"Content-Type":"application/json", "x-app-password": password},
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) {
+          sessionStorage.removeItem("uq_app_password"); password = ""; setAuth();
+        }
+        throw new Error(result.error || "Không thể tạo văn bản.");
+      }
+
+      const safeCode = result.code;
+      const wordUrl = downloadBase64(result.wordBase64,
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        `${safeCode}.docx`);
+      const pdfUrl = downloadBase64(result.pdfBase64, "application/pdf", `${safeCode}.pdf`);
+      $("wordDownload").href = wordUrl;
+      $("pdfDownload").href = pdfUrl;
+      $("resultCode").textContent = "Mã văn bản: " + safeCode;
+      if (result.driveFolderUrl) {
+        $("driveLink").href = result.driveFolderUrl;
+        $("driveLink").hidden = false;
+      } else {
+        $("driveLink").hidden = true;
+      }
+      $("saveMessage").textContent = result.savedToDrive
+        ? "Đã lưu bản sao vào Google Drive và ghi lịch sử."
+        : "File đã được tạo để tải xuống. Chưa cấu hình lưu Google Drive/Sheets.";
+      $("result").style.display = "block";
+      $("result").scrollIntoView({behavior:"smooth", block:"center"});
+    } catch (error) {
+      alert(error.message || "Có lỗi xảy ra.");
+    } finally {
+      btn.disabled = false;
+      $("status").style.display = "none";
+    }
+  });
+
+  if (!$("documentDate").value) {
+    const now = new Date();
+    $("documentDate").value = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+})();
+</script>
+</body>
+</html>
