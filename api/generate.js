@@ -131,4 +131,3 @@ module.exports=async(req,res)=>{
   return send(res,200,{code,wordBase64:wordBuffer.toString("base64"),pdfBase64:pdfBuffer.toString("base64"),savedToDrive:saved.saved,driveFolderUrl:saved.folderUrl||null});
  }catch(e){console.error(e);return send(res,400,{error:e.message||"Không thể tạo văn bản."});}
 };
-⋮⋮⋮⋮⋮⋮⋮⋮
