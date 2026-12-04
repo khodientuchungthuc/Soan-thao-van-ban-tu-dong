@@ -17,9 +17,9 @@ const PDFDocument = require("pdfkit");
 const fs = require("fs");
 const path = require("path");
 
-// Đường dẫn font chữ tiếng Việt
-const FONT_PATH = path.join(process.cwd(), "fonts", "NotoSans-Regular.ttf");
-const FONT_BOLD_PATH = path.join(process.cwd(), "fonts", "NotoSans-Bold.ttf");
+// Đường dẫn font Times New Roman (cần đặt các tệp font trong thư mục fonts)
+const FONT_PATH = path.join(process.cwd(), "fonts", "TimesNewRoman.ttf");
+const FONT_BOLD_PATH = path.join(process.cwd(), "fonts", "TimesNewRoman-Bold.ttf");
 
 const clean = v => String(v == null ? "" : v).trim();
 
@@ -259,13 +259,10 @@ function buildContent(d) {
   if (d.type === "many") {
     people.forEach((x, i) => {
       children.push(
-        para(`${i + 1}:`, {
-          bold: true,
-          before: 70
-        }),para(`Họ và tên: ${clean(x.name)}`),
-        para(`Số CCCD: ${clean(x.cccd)}`),
-        para(`Ngày sinh: ${clean(x.dob)}`),
-        para(`Nơi cư trú: ${clean(x.address)}`)
+        para(`${i + 1}. Họ và tên: ${clean(x.name)}`, { bold: true, before: 70 }),
+        para(`Ngày tháng năm sinh: ${clean(x.dob)}`),
+        para(`CCCD: ${clean(x.cccd)}`),
+        para(`Nơi cư trú: ${clean(x.address)}`, { after: 180 })
       );
     });
   } else {
@@ -273,8 +270,8 @@ function buildContent(d) {
 
     children.push(
       para(`Họ và tên: ${clean(x.name)}`),
-      para(`Số CCCD: ${clean(x.cccd)}`),
-      para(`Ngày sinh: ${clean(x.dob)}`),
+      para(`Ngày tháng năm sinh: ${clean(x.dob)}`),
+      para(`CCCD: ${clean(x.cccd)}`),
       para(`Nơi cư trú: ${clean(x.address)}`)
     );
   }
@@ -297,8 +294,8 @@ function buildContent(d) {
 
     children.push(
       para(`Họ và tên: ${clean(r.name)}`),
-      para(`Số CCCD: ${clean(r.cccd)}`),
-      para(`Ngày sinh: ${clean(r.dob)}`),
+      para(`CCCD: ${clean(r.cccd)}`),
+      para(`Ngày tháng năm sinh: ${clean(r.dob)}`),
       para(`Nơi cư trú: ${clean(r.address)}`),
 
       para("NỘI DUNG ỦY QUYỀN", {
@@ -465,16 +462,11 @@ async function createPdf(d) {
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
 
-    // Bắt buộc chuẩn bị font Noto Sans để hiển thị tiếng Việt
-    if (
-      !fs.existsSync(FONT_PATH) ||
-      !fs.existsSync(FONT_BOLD_PATH)
-    ) {
-      return reject(
-        new Error(
-          "Thiếu font NotoSans-Regular.ttf hoặc NotoSans-Bold.ttf trong thư mục fonts."
-        )
-      );
+    // PDFKit cần tệp TTF Times New Roman để nhúng đúng font vào PDF.
+    if (!fs.existsSync(FONT_PATH) || !fs.existsSync(FONT_BOLD_PATH)) {
+      return reject(new Error(
+        "Thiếu font Times New Roman. Vui lòng đặt TimesNewRoman.ttf và TimesNewRoman-Bold.ttf trong thư mục fonts."
+      ));
     }
 
     doc.registerFont("VN", FONT_PATH);
@@ -543,14 +535,10 @@ async function createPdf(d) {
 
     // THÔNG TIN NGƯỜI LẬP
     people.forEach((x, i) => {
-
-      if (d.type === "many") {
-        left(`Người thứ ${i + 1}:`, true, 0.15);
-      }
-
-      left(`Họ và tên: ${clean(x.name)}`, false, 0.15);
-      left(`Số CCCD: ${clean(x.cccd)}`, false, 0.15);
-      left(`Ngày sinh: ${clean(x.dob)}`, false, 0.15);
+      const prefix = d.type === "many" ? `${i + 1}. ` : "";
+      left(`${prefix}Họ và tên: ${clean(x.name)}`, d.type === "many", 0.15);
+      left(`Ngày tháng năm sinh: ${clean(x.dob)}`, false, 0.15);
+      left(`CCCD: ${clean(x.cccd)}`, false, 0.15);
       left(`Nơi cư trú: ${clean(x.address)}`, false, 0.35);
     });
 
