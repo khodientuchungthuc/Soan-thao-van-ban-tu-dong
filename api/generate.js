@@ -51,15 +51,15 @@ function buildContent(d){
  para("____________________________",{align:AlignmentType.CENTER,after:220}),
  para(auth?"GIẤY ỦY QUYỀN":"ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT",{align:AlignmentType.CENTER,bold:true,size:32,after:250})
  ];
- children.push(para(`Hôm nay, ngày ${clean(d.date)||"...../...../........"}, ${p.toLowerCase()} gồm:`));
- children.push(para(auth?"I. BÊN ỦY QUYỀN":"THÔNG TIN NGƯỜI TƯỜNG TRÌNH",{bold:true,before:100}));
+ children.push(para(`Hôm nay, ngày ${clean(d.date)||"...../...../........"}, ${p.toLowerCase()} là:`));
+ children.push(para(auth?"I. NGƯỜI UỶ QUYỀN":"THÔNG TIN NGƯỜI TƯỜNG TRÌNH",{bold:true,before:100}));
  people.forEach((x,i)=>{
   if(d.type==="many")children.push(para(`Người ${auth?"ủy quyền":"tường trình"} ${i+1}:`,{bold:true,before:70}));
   children.push(para(`Họ và tên: ${clean(x.name)}`),para(`Số CCCD: ${clean(x.cccd)}`),para(`Ngày sinh: ${clean(x.dob)}`),para(`Nơi cư trú: ${clean(x.address)}`));
  });
  if(auth){
   const r=d.representative;
-  children.push(para("II. BÊN ĐƯỢC ỦY QUYỀN",{bold:true,before:150}));
+  children.push(para("II. NGƯỜI ĐƯỢC ỦY QUYỀN",{bold:true,before:150}));
   children.push(para(`Họ và tên: ${clean(r.name)}`),para(`Số CCCD: ${clean(r.cccd)}`),para(`Ngày sinh: ${clean(r.dob)}`),para(`Nơi cư trú: ${clean(r.address)}`));
   children.push(para("III. NỘI DUNG ỦY QUYỀN",{bold:true,before:150}),para(clean(d.content)));
   children.push(para("IV. THỜI HẠN ỦY QUYỀN",{bold:true,before:120}),para(clean(d.duration)));
