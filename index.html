@@ -76,6 +76,7 @@ button,.btn{border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:
     </label>
     <textarea id="content" placeholder="Nhập rõ công việc, phạm vi và nội dung được ủy quyền..."></textarea>
 </div>
+</section>
 
 <section class="section" id="durationSection"><h2>6. THỜI HẠN VÀ NGÀY LẬP</h2><div class="grid">
 <div class="field"><label for="duration">Thời hạn ủy quyền *</label><textarea id="duration" placeholder="Ví dụ: Kể từ ngày ... đến hết ngày ..."></textarea></div>
@@ -168,14 +169,21 @@ function readConsentors(){
  return [...$('consentors').children].map(card=>{const v=k=>card.querySelector(`[data-field="${k}"]`).value.trim();return {name:v('name'),idNo:v('idNo'),dob:v('dob'),address:v('address')}});
 }
 function update(){
- const auth=isAuth(), consent=isConsent();
+ const auth=isAuth(), consent=isConsent(), statement=!auth&&!consent;
  $('formTypeSection').hidden=false;
- $('authorizersSection').hidden=!auth;$('representativeSection').hidden=!auth;
- $('authorizationContentSection').hidden=!auth;$('durationSection').hidden=!auth;
- $('personalDocumentSection').hidden=auth||consent;$('dateSection').hidden=auth||consent;
+ $('authorizersSection').hidden=!auth;
+ $('representativeSection').hidden=!auth;
+ $('authorizationContentSection').hidden=!auth;
+ $('durationSection').hidden=!auth;
+ $('personalDocumentSection').hidden=!statement;
+ $('dateSection').hidden=!statement;
  $('consentSection').hidden=!consent;
  $('companionSection').hidden=!consent || $('consentMode').value!=='relative';
- $('generateBtn').textContent=consent?'TẠO GIẤY ĐỒNG Ý':(auth?'TẠO GIẤY ỦY QUYỀN':'TẠO ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT');
+ $('generateBtn').textContent=consent
+   ? 'TẠO GIẤY ĐỒNG Ý'
+   : auth
+     ? 'TẠO GIẤY ỦY QUYỀN'
+     : 'TẠO ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT';
 }
 function readPeople(kind){
  const c=$(kind==='auth'?'authorizers':'statementPeople');
