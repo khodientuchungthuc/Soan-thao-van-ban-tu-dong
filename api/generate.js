@@ -299,11 +299,17 @@ function buildContent(d) {
     )
   );
 
+ 
   // THÔNG TIN NGƯỜI LẬP VĂN BẢN
   if (d.type === "many") {
     people.forEach((x, i) => {
       children.push(
-        para(`${i + 1}. Họ và tên: ${clean(x.name)}`, { bold: true, before: 70 }),
+        para(
+          auth
+            ? `${i + 1}. Họ và tên: ${clean(x.name)}`
+            : `${i + 1}/ Họ và tên: ${clean(x.name)}`,
+          { bold: true, before: 70 }
+        ),
         para(`Ngày tháng năm sinh: ${clean(x.dob)}`),
         para(`CCCD: ${clean(x.cccd)}`),
         para(`Nơi cư trú: ${clean(x.address)}`, { after: 180 })
@@ -313,12 +319,17 @@ function buildContent(d) {
     const x = people[0];
 
     children.push(
-      para(`Họ và tên: ${clean(x.name)}`),
+      para(
+        auth
+          ? `Họ và tên: ${clean(x.name)}`
+          : `Tôi tên: ${clean(x.name)}`
+      ),
       para(`Ngày tháng năm sinh: ${clean(x.dob)}`),
       para(`CCCD: ${clean(x.cccd)}`),
       para(`Nơi cư trú: ${clean(x.address)}`)
     );
   }
+
 
   // GIẤY ỦY QUYỀN
   if (auth) {
@@ -395,51 +406,91 @@ function buildContent(d) {
 
   } else {
 
+    
     // ĐƠN TƯỜNG TRÌNH VÀ CAM KẾT
     children.push(
-      para("NỘI DUNG TƯỜNG TRÌNH", {
-        bold: true,
-        before: 160
-      }),
-
-      para(clean(d.statement), {
-        after: 180
-      }),
-
-      para(statementCommit.replace(/^Tôi/, p), {
-        before: 150,
-        after: 250
-      }),
-
       para(
         d.type === "many"
-          ? "NGƯỜI TƯỜNG TRÌNH"
-          : "NGƯỜI TƯỜNG TRÌNH",
-        {
-          align: AlignmentType.CENTER,
-          bold: true,
-          after: 20
-        }
+          ? "Chúng tôi xin tường trình sự việc sau:"
+          : "Tôi xin tường trình sự việc sau:",
+        { bold: true, before: 160 }
       ),
 
-      para("(Ký và ghi rõ họ tên)", {
-        align: AlignmentType.CENTER,
-        italics: true,
-        after: 1600
+      para(clean(d.statement), { after: 180 }),
+
+      para(
+        statementCommit.replaceAll("Tôi", p),
+        { before: 150, after: 250 }
+      ),
+
+      new Table({
+        width: {
+          size: 100,
+          type: WidthType.PERCENTAGE
+        },
+        columnWidths: [4500, 4500],
+        rows: [
+          new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
+                borders: {
+                  top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                  bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                  left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                  right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }
+                },
+                children: [
+                  para(
+                    `TP. Hồ Chí Minh, ngày ${clean(d.date) || "…..tháng…..năm….."}`,
+                    { align: AlignmentType.CENTER, italics: true }
+                  ),
+                  para("Người được ủy quyền", {
+                    align: AlignmentType.CENTER,
+                    bold: true
+                  }),
+                  para(" ", { after: 1600 }),
+                  para(
+                    d.type === "many"
+                      ? d.people.map(x => clean(x.name)).join("\n")
+                      : "",
+                    { align: AlignmentType.CENTER }
+                  )
+                ]
+              }),
+
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
+                borders: {
+                  top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                  bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                  left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                  right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }
+                },
+                children: [
+                  para(
+                    `TP. Hồ Chí Minh, ngày ${clean(d.date) || "…..tháng…..năm….."}`,
+                    { align: AlignmentType.CENTER, italics: true }
+                  ),
+                  para("Người tường trình", {
+                    align: AlignmentType.CENTER,
+                    bold: true
+                  }),
+                  para(" ", { after: 1600 }),
+                  para(
+                    d.people.map(x => clean(x.name)).join("\n"),
+                    { align: AlignmentType.CENTER }
+                  )
+                ]
+              })
+            ]
+          })
+        ]
       })
     );
-
-    people.forEach(x => {
-      children.push(
-        para(clean(x.name), {
-          align: AlignmentType.CENTER
-        })
-      );
-    });
-  }
-
-  return children;
-}
 
 // TẠO FILE WORD
 async function createDocx(d) {
